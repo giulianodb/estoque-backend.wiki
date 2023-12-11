@@ -1,4 +1,5 @@
 --Cria tabela temporaria
+
 CREATE TABLE estoque.tmp (
 	id_menor int4 NULL,
 	cpf varchar NULL
@@ -7,6 +8,7 @@ CREATE TABLE estoque.tmp (
 update  estoque.familia   set cpfresponsavel = null where cpfresponsavel = '00000000000';
 
 --Inserir qual é o menor id de cada Cpf duplicado
+
 insert into estoque.tmp (cpf,id_menor)  
 	select distinct f.cpfresponsavel , min(f.id) as menorId from estoque.familia f  
 	inner join estoque.familia f2 on f.cpfresponsavel  = f2.cpfresponsavel 
@@ -21,6 +23,7 @@ ALTER TABLE estoque.lotemovimentacao ADD cpf_tmp varchar NULL;
 
 
 --Adicionar o CPF da familia no campo temporaria
+
 update estoque.lotemovimentacao set cpf_tmp  = fa.cpfresponsavel
 from 
 	(select cpfresponsavel,id  from estoque.familia ) as fa
@@ -28,6 +31,7 @@ where fa.id  = familia_id or fa.id  = familiacampanha_id ;
 
 
 --Atualiza o id da família para o menor id com o mesmo CPF
+
 update estoque.lotemovimentacao set familia_id  = tmp.id_menor
 from 
 	(select cpf,id_menor  from estoque.tmp ) as tmp
@@ -36,6 +40,7 @@ where tmp.cpf  = cpf_tmp  and familia_id notnull ;
 
 
 --Atualiza o id da família para o menor id com o mesmo CPF
+
 update estoque.lotemovimentacao set familiacampanha_id  = tmp.id_menor
 from 
 	(select cpf,id_menor  from estoque.tmp ) as tmp

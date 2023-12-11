@@ -1,3 +1,76 @@
+--Cria tabela temporaria 
+
+CREATE TABLE estoque.tmp ( id_menor int4 NULL, cpf varchar NULL );
+
+update estoque.pessoa set cpf = null where cpf = '00000000000' or cpf='000000000000000' or cpf = '00000000000' or cpf = '0';
+
+--Inserir qual é o menor id de cada Cpf duplicado 
+
+insert into estoque.tmp (cpf,id_menor)
+select distinct f.cpf , min(f.id) as menorId from estoque.pessoa f
+inner join estoque.pessoa f2 on f.cpf = f2.cpf where f.id <> f2.id group by f.cpf;
+
+--Criar coluna cpf na tabela lte
+
+ALTER TABLE estoque.lotemovimentacao ADD cpf_tmp varchar NULL;
+
+--Adicionar o CPF da familia no campo temporaria 
+
+update estoque.lotemovimentacao set cpf_tmp = fa.cpf from (select cpf,id from estoque.pessoa ) as fa where fa.id = doador_id or fa.id = doadorcampanha_id ;
+
+--Atualiza o id da família para o menor id com o mesmo CPF 
+
+update estoque.lotemovimentacao set doador_id = tmp.id_menor from (select cpf,id_menor from estoque.tmp ) as tmp where tmp.cpf = cpf_tmp and doador_id notnull ;
+
+--Atualiza o id da família para o menor id com o mesmo CPF 
+
+update estoque.lotemovimentacao set doadorcampanha_id = tmp.id_menor from (select cpf,id_menor from estoque.tmp ) as tmp where tmp.cpf = cpf_tmp and doadorcampanha_id notnull ;
+
+delete from estoque.pessoa where cpf in (select cpf from estoque.tmp) and id NOT IN (select id_menor from estoque.tmp);
+
+DROP TABLE estoque.tmp;
+
+ALTER TABLE estoque.lotemovimentacao DROP COLUMN cpf_tmp;
+
+ALTER TABLE estoque.pessoa ADD CONSTRAINT cpf_un UNIQUE (cpf);
+
+
+
+
+--Cria tabela temporaria 
+
+CREATE TABLE estoque.tmp ( id_menor int4 NULL, cnpj varchar NULL );
+
+update estoque.instituicao set cnpj = null where cnpj = '00000000000' or cnpj = '0' or cnpj = '0000000';
+
+--Inserir qual é o menor id de cada Cpf duplicado 
+insert into estoque.tmp (cnpj,id_menor)
+select distinct f.cnpj , min(f.id) as menorId from estoque.instituicao f
+inner join estoque.instituicao f2 on f.cnpj = f2.cnpj where f.id <> f2.id group by f.cnpj;
+
+--Criar coluna cpf na tabela lte
+
+ALTER TABLE estoque.lotemovimentacao ADD cnpj_tmp varchar NULL;
+
+--Adicionar o CPF da familia no campo temporaria 
+update estoque.lotemovimentacao set cnpj_tmp = fa.cnpj from (select cnpj,id from estoque.instituicao ) as fa where fa.id = instituicao_id or fa.id = instituicaocampanha_id ;
+
+--Atualiza o id da família para o menor id com o mesmo CPF 
+update estoque.lotemovimentacao set instituicao_id = tmp.id_menor from (select cnpj,id_menor from estoque.tmp ) as tmp where tmp.cnpj = cnpj_tmp and instituicao_id notnull ;
+
+--Atualiza o id da família para o menor id com o mesmo CPF 
+update estoque.lotemovimentacao set instituicaocampanha_id = tmp.id_menor from (select cnpj,id_menor from estoque.tmp ) as tmp where tmp.cnpj = cnpj_tmp and instituicaocampanha_id notnull ;
+
+delete from estoque.instituicao where cnpj in (select cnpj from estoque.tmp) and id NOT IN (select id_menor from estoque.tmp);
+
+DROP TABLE estoque.tmp;
+
+ALTER TABLE estoque.lotemovimentacao DROP COLUMN cnpj_tmp;
+
+ALTER TABLE estoque.instituicao ADD CONSTRAINT cnpj_un UNIQUE (cnpj);
+
+
+
 --Cria tabela temporaria
 
 CREATE TABLE estoque.tmp (
